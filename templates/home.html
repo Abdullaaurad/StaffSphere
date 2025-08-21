@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 280px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .department-info {
+            text-align: right;
+        }
+
+        .department-info p {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 2rem 0;
+            box-shadow: 5px 0 30px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 0 2rem;
+        }
+
+        .sidebar-logo h2 {
+            color: #2c3e50;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-logo span {
+            color: #7f8c8d;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 1rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: #2c3e50;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            left: 0;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-icon {
+            margin-right: 1rem;
+            font-size: 18px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            margin-top: 80px;
+            padding: 2rem;
+            flex: 1;
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            counter-increment: none;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 8px;
+            margin-left: 0.5rem;
+        }
+
+        .stat-change.positive {
+            background: rgba(46, 204, 113, 0.1);
+            color: #27ae60;
+        }
+
+        .stat-change.negative {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            color: #2c3e50;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .chart-period {
+            color: #7f8c8d;
+            font-size: 14px;
+            padding: 6px 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+        }
+
+        /* Attendance Chart */
+        .attendance-chart {
+            height: 300px;
+            position: relative;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: end;
+            height: 100%;
+            gap: 8px;
+            padding: 0 1rem;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            animation: growUp 1s ease-out;
+            animation-play-state: paused;
+        }
+
+        @keyframes growUp {
+            from { height: 0; }
+        }
+
+        .chart-bar::before {
+            content: attr(data-value);
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .chart-labels {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        /* Department Distribution */
+        .department-chart {
+            height: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .donut-chart {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem;
+        }
+
+        .donut-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .donut-total {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .donut-label {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .department-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-color.it { background: #667eea; }
+        .legend-color.hr { background: #764ba2; }
+        .legend-color.finance { background: #f093fb; }
+        .legend-color.marketing { background: #f5576c; }
+        .legend-color.operations { background: #4facfe; }
+
+        .legend-text {
+            font-size: 13px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .legend-count {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-left: auto;
+        }
+
+        /* Activity Feed */
+        .activity-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .activity-feed {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            margin-right: 1rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .activity-time {
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .action-btn:last-child {
+            margin-bottom: 0;
+        }
+
+        .action-icon {
+            margin-right: 0.75rem;
+            font-size: 16px;
+        }
+
+        .welcome-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .welcome-title {
+            color: #2c3e50;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            color: #7f8c8d;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                padding: 1rem 0;
+            }
+            
+            .sidebar-logo h2,
+            .sidebar-logo span,
+            .nav-link span {
+                display: none;
+            }
+            
+            .header {
+                left: 70px;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .nav-link {
+                justify-content: center;
+                padding: 1rem;
+            }
+            
+            .nav-icon {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <h2>EMS</h2>
+                <span>Management System</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <span class="nav-icon">🏠</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/employee">
+                        <span class="nav-icon">👥</span>
+                        <span>Employees</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/department">
+                        <span class="nav-icon">🏢</span>
+                        <span>Department</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/job">
+                        <span class="nav-icon">💼</span>
+                        <span>Jobs</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/attendance">
+                        <span class="nav-icon">📊</span>
+                        <span>Attendance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/leave">
+                        <span class="nav-icon">🏖️</span>
+                        <span>Leave</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/applicant">
+                        <span class="nav-icon">👤</span>
+                        <span>Applicants</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/vacancy">
+                        <span class="nav-icon">📋</span>
+                        <span>Vacancies</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/payroll">
+                        <span class="nav-icon">💰</span>
+                        <span>Payroll</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1>Dashboard</h1>
+            <div class="user-info">
+                <div class="department-info">
+                    <p>IT Department</p>
+                </div>
+                <div class="user-avatar">
+                    JD
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="welcome-section">
+                <h1 class="welcome-title">Hi, John Doe</h1>
+                <p class="welcome-subtitle">Welcome back to your Employee Management Dashboard</p>
+            </div>
+
+            <!-- Statistics Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">👥</div>
+                    </div>
+                    <div class="stat-number" data-target="247">0</div>
+                    <div class="stat-label">Total Employees</div>
+                    <span class="stat-change positive">+12 this month</span>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">📊</div>
+                    </div>
+                    <div class="stat-number" data-target="94">0%</div>
+                    <div class="stat-label">Attendance Rate</div>
+                    <span class="stat-change positive">+2.3%</span>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">🏖️</div>
+                    </div>
+                    <div class="stat-number" data-target="23">0</div>
+                    <div class="stat-label">Pending Leaves</div>
+                    <span class="stat-change negative">+5 today</span>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">📋</div>
+                    </div>
+                    <div class="stat-number" data-target="8">0</div>
+                    <div class="stat-label">Open Positions</div>
+                    <span class="stat-change positive">2 new</span>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Weekly Attendance</h3>
+                        <span class="chart-period">Last 7 Days</span>
+                    </div>
+                    <div class="attendance-chart">
+                        <div class="chart-bars">
+                            <div class="chart-bar" style="height: 85%;" data-value="210"></div>
+                            <div class="chart-bar" style="height: 92%;" data-value="227"></div>
+                            <div class="chart-bar" style="height: 88%;" data-value="217"></div>
+                            <div class="chart-bar" style="height: 95%;" data-value="235"></div>
+                            <div class="chart-bar" style="height: 90%;" data-value="222"></div>
+                            <div class="chart-bar" style="height: 87%;" data-value="215"></div>
+                            <div class="chart-bar" style="height: 83%;" data-value="205"></div>
+                        </div>
+                    </div>
+                    <div class="chart-labels">
+                        <span class="chart-label">Mon</span>
+                        <span class="chart-label">Tue</span>
+                        <span class="chart-label">Wed</span>
+                        <span class="chart-label">Thu</span>
+                        <span class="chart-label">Fri</span>
+                        <span class="chart-label">Sat</span>
+                        <span class="chart-label">Sun</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Department Distribution</h3>
+                        <span class="chart-period">Current</span>
+                    </div>
+                    <div class="department-chart">
+                        <div class="donut-chart">
+                            <svg width="200" height="200" viewBox="0 0 200 200">
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="#667eea" stroke-width="20" stroke-dasharray="125.6 251.2" stroke-dashoffset="0" transform="rotate(-90 100 100)"></circle>
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="#764ba2" stroke-width="20" stroke-dasharray="75.4 301.6" stroke-dashoffset="-125.6" transform="rotate(-90 100 100)"></circle>
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="#f093fb" stroke-width="20" stroke-dasharray="50.2 326.8" stroke-dashoffset="-201" transform="rotate(-90 100 100)"></circle>
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="#f5576c" stroke-width="20" stroke-dasharray="37.7 339.3" stroke-dashoffset="-251.2" transform="rotate(-90 100 100)"></circle>
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="#4facfe" stroke-width="20" stroke-dasharray="25.1 351.9" stroke-dashoffset="-288.9" transform="rotate(-90 100 100)"></circle>
+                            </svg>
+                            <div class="donut-center">
+                                <div class="donut-total">247</div>
+                                <div class="donut-label">Employees</div>
+                            </div>
+                        </div>
+                        <div class="department-legend">
+                            <div class="legend-item">
+                                <div class="legend-color it"></div>
+                                <span class="legend-text">IT</span>
+                                <span class="legend-count">80</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color hr"></div>
+                                <span class="legend-text">HR</span>
+                                <span class="legend-count">48</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color finance"></div>
+                                <span class="legend-text">Finance</span>
+                                <span class="legend-count">32</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color marketing"></div>
+                                <span class="legend-text">Marketing</span>
+                                <span class="legend-count">24</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color operations"></div>
+                                <span class="legend-text">Operations</span>
+                                <span class="legend-count">63</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity and Quick Actions -->
+            <div class="activity-grid">
+                <div class="activity-feed">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Recent Activity</h3>
+                        <span class="chart-period">Today</span>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon">👤</div>
+                        <div class="activity-content">
+                            <div class="activity-title">New employee Sarah Johnson joined IT Department</div>
+                            <div class="activity-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon">🏖️</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Leave request approved for Mike Chen</div>
+                            <div class="activity-time">4 hours ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon">💰</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Monthly payroll processed for 247 employees</div>
+                            <div class="activity-time">6 hours ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon">📋</div>
+                        <div class="activity-content">
+                            <div class="activity-title">2 new applications received for Senior Developer</div>
+                            <div class="activity-time">8 hours ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon">📊</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Attendance report generated for March 2025</div>
+                            <div class="activity-time">1 day ago</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Quick Actions</h3>
+                    </div>
+                    
+                    <a href="#" class="action-btn">
+                        <span class="action-icon">👥</span>
+                        <span>Add New Employee</span>
+                    </a>
+                    
+                    <a href="#" class="action-btn">
+                        <span class="action-icon">🏖️</span>
+                        <span>Review Leave Requests</span>
+                    </a>
+                    
+                    <a href="#" class="action-btn">
+                        <span class="action-icon">📊</span>
+                        <span>Generate Report</span>
+                    </a>
+                    
+                    <a href="#" class="action-btn">
+                        <span class="action-icon">💰</span>
+                        <span>Process Payroll</span>
+                    </a>
+                    
+                    <a href="#" class="action-btn">
+                        <span class="action-icon">📋</span>
+                        <span>Post New Job</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactive functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Highlight active navigation
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Add smooth scrolling and animations
+            const elements = document.querySelectorAll('.stat-card, .chart-container, .activity-feed, .quick-actions');
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            elements.forEach((element, index) => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(30px)';
+                element.style.transition = `all 0.6s ease ${index * 0.1}s`;
+                observer.observe(element);
+            });
+
+            // Add counter animation for statistics
+            const counters = document.querySelectorAll('.stat-number');
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const isPercentage = counter.getAttribute('data-target') === '94';
+                let current = 0;
+                const increment = target / 100;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.textContent = isPercentage ? target + '%' : target;
+                        clearInterval(timer);
+                    } else {
+                        counter.textContent = isPercentage ? Math.floor(current) + '%' : Math.floor(current);
+                    }
+                }, 20);
+            });
+
+            // Animate chart bars on scroll
+            const chartBars = document.querySelectorAll('.chart-bar');
+            const chartObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationDelay = `${Array.from(chartBars).indexOf(entry.target) * 0.1}s`;
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            chartBars.forEach(bar => {
+                bar.style.animationPlayState = 'paused';
+                chartObserver.observe(bar);
+            });
+
+            // Add hover effects to activity items
+            const activityItems = document.querySelectorAll('.activity-item');
+            activityItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(10px)';
+                    this.style.backgroundColor = 'rgba(102, 126, 234, 0.05)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                    this.style.backgroundColor = 'transparent';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+{% extends "base.html" %}
+
+{% block title %}Add Data{% endblock %}
+
+{% block content %}
+<head>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-title {
+            color: #2c3e50;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: capitalize;
+        }
+
+        .form-subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .edit-form {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .edit-form::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 14px;
+            text-transform: capitalize;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 1rem;
+            font-size: 16px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .form-input::placeholder {
+            color: #95a5a6;
+        }
+
+        .form-input:valid {
+            border-color: #27ae60;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .radio-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .radio-item input[type="radio"] {
+            width: auto;
+            margin: 0;
+            accent-color: #667eea;
+        }
+
+        .radio-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .form-submit {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.6s ease;
+        }
+
+        .form-submit:hover::before {
+            left: 100%;
+        }
+
+        .form-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .form-submit:active {
+            transform: translateY(-1px);
+        }
+
+        .form-cancel {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border: 2px solid #e74c3c;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            min-width: 150px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-cancel:hover {
+            background: #e74c3c;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.3);
+        }
+
+        .required-field::after {
+            content: ' *';
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .field-hint {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 0.25rem;
+            font-style: italic;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 2px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 10px;
+            }
+            
+            .edit-form {
+                padding: 1.5rem;
+            }
+            
+            .form-title {
+                font-size: 24px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .form-submit,
+            .form-cancel {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Animation Classes */
+        .form-group {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
+        .form-group:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading State */
+        .form-submit.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .form-submit.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Add New {{title or "Record"}}</h1>
+        <p class="form-subtitle">Fill in the information below to create a new entry</p>
+    </div>
+
+    <div class="edit-form">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <form action="/insert" method="post" id="dataForm">
+            <div class="form-grid">
+                {% for column in columns %}
+                <div class="form-group">
+                    <label for="{{ column }}" class="form-label {% if 'name' in column|lower or 'id' in column|lower %}required-field{% endif %}">
+                        {{ column|title|replace("_", " ") }}
+                    </label>
+                    
+                    {% if 'gender' in column|lower or 'status' in column|lower or 'type' in column|lower %}
+                        <div class="radio-group">
+                            {% if 'gender' in column|lower %}
+                                <div class="radio-item">
+                                    <input type="radio" name="{{ column }}" value="Male" id="{{ column }}_male">
+                                    <label for="{{ column }}_male">Male</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" name="{{ column }}" value="Female" id="{{ column }}_female">
+                                    <label for="{{ column }}_female">Female</label>
+                                </div>
+                            {% elif 'status' in column|lower %}
+                                <div class="radio-item">
+                                    <input type="radio" name="{{ column }}" value="Active" id="{{ column }}_active">
+                                    <label for="{{ column }}_active">Active</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" name="{{ column }}" value="Inactive" id="{{ column }}_inactive">
+                                    <label for="{{ column }}_inactive">Inactive</label>
+                                </div>
+                            {% else %}
+                                <input type="text" name="{{ column }}" id="{{ column }}" class="form-input" 
+                                       placeholder="Enter {{ column|title|replace("_", " ") }}">
+                            {% endif %}
+                        </div>
+                    {% elif 'email' in column|lower %}
+                        <input type="email" name="{{ column }}" id="{{ column }}" class="form-input" 
+                               placeholder="Enter email address">
+                        <div class="field-hint">Please enter a valid email address</div>
+                    {% elif 'phone' in column|lower %}
+                        <input type="tel" name="{{ column }}" id="{{ column }}" class="form-input" 
+                               placeholder="Enter phone number">
+                    {% elif 'date' in column|lower %}
+                        <input type="date" name="{{ column }}" id="{{ column }}" class="form-input">
+                    {% elif 'salary' in column|lower or 'amount' in column|lower or 'price' in column|lower %}
+                        <input type="number" name="{{ column }}" id="{{ column }}" class="form-input" 
+                               placeholder="Enter amount" step="0.01" min="0">
+                    {% else %}
+                        <input type="text" name="{{ column }}" id="{{ column }}" class="form-input" 
+                               placeholder="Enter {{ column|title|replace("_", " ") }}">
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <input type="hidden" name="table_name" value="{{title}}">
+            
+            <div class="form-actions">
+                <button type="submit" class="form-submit" id="submitBtn">
+                    Save Changes
+                </button>
+                <a href="javascript:history.back()" class="form-cancel">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('dataForm');
+    const inputs = form.querySelectorAll('.form-input, input[type="radio"]');
+    const progressFill = document.getElementById('progressFill');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // Update progress bar based on filled fields
+    function updateProgress() {
+        const totalFields = inputs.length;
+        let filledFields = 0;
+        
+        inputs.forEach(input => {
+            if (input.type === 'radio') {
+                const radioGroup = form.querySelectorAll(`input[name="${input.name}"]`);
+                const isChecked = Array.from(radioGroup).some(radio => radio.checked);
+                if (isChecked && !input.dataset.counted) {
+                    filledFields++;
+                    // Mark other radios in group as counted
+                    radioGroup.forEach(radio => radio.dataset.counted = 'true');
+                }
+            } else if (input.value.trim() !== '') {
+                filledFields++;
+            }
+        });
+        
+        // Clear counted markers for next calculation
+        inputs.forEach(input => {
+            if (input.type === 'radio') {
+                delete input.dataset.counted;
+            }
+        });
+        
+        const progress = (filledFields / totalFields) * 100;
+        progressFill.style.width = progress + '%';
+    }
+    
+    // Add event listeners to all inputs
+    inputs.forEach(input => {
+        input.addEventListener('input', updateProgress);
+        input.addEventListener('change', updateProgress);
+        
+        // Add validation effects
+        if (input.type !== 'radio') {
+            input.addEventListener('blur', function() {
+                if (this.value.trim() === '' && this.hasAttribute('required')) {
+                    this.style.borderColor = '#e74c3c';
+                } else {
+                    this.style.borderColor = '#27ae60';
+                }
+            });
+        }
+    });
+    
+    // Form submission handling
+    form.addEventListener('submit', function(e) {
+        submitBtn.classList.add('loading');
+        submitBtn.innerHTML = 'Saving...';
+        submitBtn.disabled = true;
+        
+        // Add small delay to show loading state
+        setTimeout(() => {
+            // Form will submit naturally after this
+        }, 500);
+    });
+    
+    // Add smooth focus transitions
+    inputs.forEach(input => {
+        if (input.type !== 'radio') {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        }
+    });
+    
+    // Initialize progress
+    updateProgress();
+});
+</script>
+
+{% endblock %}
